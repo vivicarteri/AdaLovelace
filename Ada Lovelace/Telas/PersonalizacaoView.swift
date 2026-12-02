@@ -534,30 +534,35 @@ struct PersonalizacaoView: View {
         }
         // O desenho não fala: quem fala são as almofadas, logo abaixo
         .accessibilityHidden(true)
-        // 4) VoiceOver: cada almofada é um item, do tamanho dela com os alfinetes espetados.
+        .frame(width: w, height: h, alignment: .topLeading)
+        // 4) VoiceOver: cada almofada é um item que envolve a almofada e os alfinetes dela.
         //    Sem "esquerda" e "direita": o que diferencia é o desenho dos alfinetes.
-        .overlay(alignment: .topLeading) {
-            ForEach([0, 1], id: \.self) { almofada in
-                let tamanho = almofada == 0 ? a.almofada1 : a.almofada2
-                let origem = almofada == 0 ? origem1 : origem2
-                AlvoAcessivel()
-                    .frame(width: tamanho.width * f, height: (tamanho.height + a.alturaDosAlfinetes) * f)
-                    .offset(x: origem.x, y: origem.y - a.alturaDosAlfinetes * f)
-                    .allowsHitTesting(false)
-                    .accessibilityElement()
-                    .accessibilityLabel(rotuloDaAlmofada(almofada))
-                    .accessibilityActions {
-                        ForEach(ArteAtelie.estilos(daAlmofada: almofada).filter { sobram(estilo: $0) > 0 }, id: \.self) { estilo in
-                            ForEach(LugarNaVela.allCases, id: \.self) { lugar in
-                                Button("Inserir alfinete de \(DescricaoDoEnfeite.desenho(estilo)) \(lugar.texto)") {
-                                    colocarPeloVoiceOver(.alfinete, lugar, g, estilo: estilo)
+        //    Fica fora do ZStack (a bandeja deixa ele mais largo que as almofadas) e usa
+        //    .position, porque o quadrado do VoiceOver não acompanha o .offset.
+        .overlay {
+            ZStack {
+                ForEach([0, 1], id: \.self) { almofada in
+                    let origem = almofada == 0 ? origem1 : origem2
+                    let contorno = a.contornoDaAlmofada(almofada)
+                    AlvoAcessivel()
+                        .frame(width: contorno.width * f, height: contorno.height * f)
+                        .position(x: origem.x + contorno.midX * f, y: origem.y + contorno.midY * f)
+                        .allowsHitTesting(false)
+                        .accessibilityElement()
+                        .accessibilityLabel(rotuloDaAlmofada(almofada))
+                        .accessibilityActions {
+                            ForEach(ArteAtelie.estilos(daAlmofada: almofada).filter { sobram(estilo: $0) > 0 }, id: \.self) { estilo in
+                                ForEach(LugarNaVela.allCases, id: \.self) { lugar in
+                                    Button("Inserir alfinete de \(DescricaoDoEnfeite.desenho(estilo)) \(lugar.texto)") {
+                                        colocarPeloVoiceOver(.alfinete, lugar, g, estilo: estilo)
+                                    }
                                 }
                             }
                         }
-                    }
+                }
             }
+            .frame(width: w, height: h)
         }
-        .frame(width: w, height: h, alignment: .topLeading)
         // A dica de arrastar fica logo acima das almofadas, com a ponta para baixo
         .overlay(alignment: .top) {
             if let dica = dicas.currentTip as? DicaArrastarAlfinete, arrastando == nil, !voiceOverLigado {
@@ -963,6 +968,25 @@ private enum ArteAtelie {
         (1, 1, CGPoint(x: 250, y: 86), 10),    // coração
         (2, 1, CGPoint(x: 314, y: 92), 26),    // bolinha
     ]
+
+    // O retângulo que envolve a almofada e as cabeças dos alfinetes espetados nela, em pixels
+    // da arte, contado a partir do canto de cima à esquerda da almofada.
+    // Usa todas as vagas da almofada, para o quadrado do VoiceOver não mudar quando um alfinete sai.
+    static func contornoDaAlmofada(_ almofada: Int) -> CGRect {
+        let tamanho = almofada == 0 ? almofada1 : almofada2
+        var contorno = CGRect(origin: .zero, size: tamanho)
+        for vaga in vagas where vaga.almofada == almofada {
+            let desenho = EnfeiteView.desenhoDoAlfinete(vaga.estilo)
+            let comprimento = desenho.ponta.x - meioDaCabeca
+            let angulo = (90 + vaga.giro) * .pi / 180
+            let cabeca = CGPoint(x: vaga.ponto.x - comprimento * cos(angulo),
+                                 y: vaga.ponto.y - comprimento * sin(angulo))
+            let raio = desenho.tamanho.height / 2
+            contorno = contorno.union(CGRect(x: cabeca.x - raio, y: cabeca.y - raio,
+                                             width: raio * 2, height: raio * 2))
+        }
+        return contorno
+    }
 
     // Os desenhos de cada almofada, na ordem em que aparecem (0: estrela; 1: coração e bolinha)
     static func estilos(daAlmofada almofada: Int) -> [Int] {
