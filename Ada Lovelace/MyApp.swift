@@ -13,8 +13,17 @@ enum MedidasDaJanelaMac {
 }
 #endif
 
+extension Sessao {
+    // A vela do app. Uma só, para o aparelho e para a TV mostrarem a mesma.
+    static let doApp = Sessao()
+}
+
 @main struct MyApp: App {
-    @StateObject private var sessao = Sessao()
+    // A mesma vela no aparelho e na TV (AirPlay): veja TelaDaTV.swift
+    @StateObject private var sessao = Sessao.doApp
+    #if os(iOS)
+    @UIApplicationDelegateAdaptor(DelegadoDoApp.self) private var delegado
+    #endif
     init() {
         // Registra a fonte incluída em Recursos para poder experimentá-la nas telas.
         if let url = Bundle.main.url(forResource: "ViaodaLibre-Regular", withExtension: "ttf") {

@@ -1133,7 +1133,8 @@ struct PalcoView: View {
 }
 
 // Onde fica cada coisa na tela. A vela segue a posição da arte (Quadro).
-private struct LayoutPalco {
+// (Não é private: a tela da TV, no AirPlay, usa as mesmas medidas. Veja TelaDaTV.swift)
+struct LayoutPalco {
     let tamanho: CGSize
     let quadro: Quadro
 
