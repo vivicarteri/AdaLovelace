@@ -88,8 +88,11 @@ struct TeatroSombrasView: View {
                     // fica mais alta, para a cortina aparecer INTEIRA (antes cortava as franjas).
                     let faixa = MedidasBambinela.altura(largura: w, altura: h)
                     if arteExiste(MedidasBambinela.nome) {
+                        // Presa EMBAIXO: numa tela bem larga (Mac em tela cheia, monitor grande) a
+                        // arte fica mais alta que a faixa, e aí só o pano liso de cima é cortado;
+                        // as franjas e as estrelas aparecem sempre inteiras.
                         Image(MedidasBambinela.nome).resizable().scaledToFill()
-                            .frame(width: w, height: faixa)
+                            .frame(width: w, height: faixa, alignment: .bottom)
                             .clipped()
                     } else {
                         Bambinela().frame(height: faixa)
@@ -159,9 +162,9 @@ enum MedidasBambinela {
 
     // Largura ÷ altura da arte (lida do Assets; se a imagem mudar, acompanha)
     static let proporcao: CGFloat? = {
-        #if canImport(UIKit)
+        // (No Mac, UIImage é o NSImage: veja Plataforma.swift. Antes isso ficava só no iPhone/iPad,
+        // e no Mac a cortina de cima saía baixa demais, com as franjas cortadas.)
         if let tamanho = UIImage(named: nome)?.size, tamanho.height > 0 { return tamanho.width / tamanho.height }
-        #endif
         return nil
     }()
 
@@ -176,10 +179,10 @@ enum MedidasBambinela {
         guard arteExiste(nome), let proporcao else {
             return faixa + w / 9 / 2   // provisória: as bolinhas descem meia bolinha
         }
-        // A arte preenche a faixa: se ela ficou mais alta que a faixa (tela em pé), o meio fica
-        // na faixa e as pontas de cima e de baixo são cortadas por igual.
+        // A arte preenche a faixa. Se ela ficou mais alta que a faixa (tela bem larga), ela fica
+        // presa embaixo: só o pano de cima é cortado.
         let alturaDaArte = max(faixa, w / proporcao)
-        let cortada = (alturaDaArte - faixa) / 2
+        let cortada = alturaDaArte - faixa
         return min(faixa, alturaDaArte * fimDasFranjas - cortada)
     }
 }

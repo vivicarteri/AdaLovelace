@@ -6,14 +6,33 @@
 import SwiftUI
 import TipKit
 
+// MAC: no Mac a pessoa usa mouse e trackpad, não o dedo na tela.
+// Cada dica escolhe o texto e o ícone de acordo com o aparelho.
+private func texto(_ celular: LocalizedStringKey, mac: LocalizedStringKey) -> Text {
+    #if os(macOS)
+    Text(mac)
+    #else
+    Text(celular)
+    #endif
+}
+
+private func icone(_ celular: String, mac: String) -> Image {
+    #if os(macOS)
+    Image(systemName: mac)
+    #else
+    Image(systemName: celular)
+    #endif
+}
+
 // Vela apagada: dica de como pegar um fósforo
 struct DicaPegarFosforo: Tip {
     // Ligado pela PalcoView: vela nova ou apagada, com a caixa de fósforos na tela
     @Parameter static var podePegar: Bool = false
 
     var title: Text { Text("Acenda a vela").font(ADAFont.font(for: .tipTitle)) }
-    var message: Text? { Text("Toque na caixa de fósforos, no canto de baixo, para pegar um fósforo.").font(ADAFont.font(for: .tipMessage)) }
-    var image: Image? { Image(systemName: "hand.tap") }
+    var message: Text? { texto("Toque na caixa de fósforos, no canto de baixo, para pegar um fósforo.",
+                               mac: "Clique na caixa de fósforos, no canto de baixo, para pegar um fósforo.").font(ADAFont.font(for: .tipMessage)) }
+    var image: Image? { icone("hand.tap", mac: "cursorarrow.click") }
     var rules: [Rule] { #Rule(Self.$podePegar) { $0 } }
 }
 
@@ -24,7 +43,7 @@ struct DicaRiscarFosforo: Tip {
 
     var title: Text { Text("Risque o fósforo").font(ADAFont.font(for: .tipTitle)) }
     var message: Text? { Text("Arraste a cabeça do fósforo de lado, rápido, na lixa da caixinha. Depois leve a chama até o pavio.").font(ADAFont.font(for: .tipMessage)) }
-    var image: Image? { Image(systemName: "hand.draw") }
+    var image: Image? { icone("hand.draw", mac: "cursorarrow.motionlines") }
     var rules: [Rule] { #Rule(Self.$fosforoNaMao) { $0 } }
 }
 
@@ -36,7 +55,8 @@ struct DicaSairDaCaixa: Tip {
     @Parameter static var voiceOverLigado: Bool = false
 
     var title: Text { Text("Veja o teatro de sombras").font(ADAFont.font(for: .tipTitle)) }
-    var message: Text? { Text("Toque no botão no canto de cima ou junte dois dedos na tela, como uma pinça, para ver o teatro de sombras.").font(ADAFont.font(for: .tipMessage)) }
+    var message: Text? { texto("Toque no botão no canto de cima ou junte dois dedos na tela, como uma pinça, para ver o teatro de sombras.",
+                               mac: "Clique no botão no canto de cima ou junte dois dedos no trackpad, como uma pinça, para ver o teatro de sombras.").font(ADAFont.font(for: .tipMessage)) }
     var image: Image? { Image(systemName: "hand.pinch") }
     var rules: [Rule] {
         #Rule(Self.$podeSair) { $0 }
@@ -51,7 +71,8 @@ struct DicaEntrarNaCaixa: Tip {
     @Parameter static var voiceOverLigado: Bool = false
 
     var title: Text { Text("Volte para a vela").font(ADAFont.font(for: .tipTitle)) }
-    var message: Text? { Text("Toque no botão no canto de cima ou afaste dois dedos na tela, como uma pinça, para voltar para a vela.").font(ADAFont.font(for: .tipMessage)) }
+    var message: Text? { texto("Toque no botão no canto de cima ou afaste dois dedos na tela, como uma pinça, para voltar para a vela.",
+                               mac: "Clique no botão no canto de cima ou afaste dois dedos no trackpad, como uma pinça, para voltar para a vela.").font(ADAFont.font(for: .tipMessage)) }
     var image: Image? { Image(systemName: "hand.pinch") }
     var rules: [Rule] {
         #Rule(Self.$estaForaDaCaixa) { $0 }
@@ -69,11 +90,12 @@ struct DicaOutroJeitoDeApagar: Tip {
 
     var title: Text { Text("Outro jeito de apagar").font(ADAFont.font(for: .tipTitle)) }
     var message: Text? {
-        Text(Self.sugestao == 2 ? "Vire o aparelho de cabeça para baixo e a chama apaga."
-                                : "Toque na chama para apagar a vela.")
+        // No Mac não tem "virar o aparelho": a sugestão é sempre clicar na chama
+        (Self.sugestao == 2 ? Text("Vire o aparelho de cabeça para baixo e a chama apaga.")
+                            : texto("Toque na chama para apagar a vela.", mac: "Clique na chama para apagar a vela."))
             .font(ADAFont.font(for: .tipMessage))
     }
-    var image: Image? { Image(systemName: Self.sugestao == 2 ? "arrow.uturn.down" : "hand.tap") }
+    var image: Image? { Self.sugestao == 2 ? Image(systemName: "arrow.uturn.down") : icone("hand.tap", mac: "cursorarrow.click") }
     var rules: [Rule] {
         #Rule(Self.$sugestao) { $0 != 0 }
         #Rule(Self.$velaAcesa) { $0 }
@@ -90,7 +112,7 @@ struct DicaRiscarOFosforo: Tip {
 
     var title: Text { Text("Outro jeito de acender").font(ADAFont.font(for: .tipTitle)) }
     var message: Text? { Text("Você também pode acender a vela riscando o palito na caixa e arrastando até o pavio.").font(ADAFont.font(for: .tipMessage)) }
-    var image: Image? { Image(systemName: "hand.draw") }
+    var image: Image? { icone("hand.draw", mac: "cursorarrow.motionlines") }
     var rules: [Rule] {
         #Rule(Self.acendeuPeloToque) { $0.donations.count >= 2 }
         #Rule(Self.$caixaAberta) { $0 }
@@ -106,8 +128,9 @@ struct DicaArrastarAlfinete: Tip {
     @Parameter static var voiceOverLigado: Bool = false
 
     var title: Text { Text("Coloque na vela").font(ADAFont.font(for: .tipTitle)) }
-    var message: Text? { Text("Segure um alfinete e arraste até a vela para espetar.").font(ADAFont.font(for: .tipMessage)) }
-    var image: Image? { Image(systemName: "hand.draw") }
+    var message: Text? { texto("Segure um alfinete e arraste até a vela para espetar.",
+                               mac: "Clique num alfinete e arraste até a vela para espetar.").font(ADAFont.font(for: .tipMessage)) }
+    var image: Image? { icone("hand.draw", mac: "cursorarrow.motionlines") }
     var rules: [Rule] {
         #Rule(Self.tocouNasAlmofadas) { $0.donations.count >= 3 }
         #Rule(Self.$voiceOverLigado) { !$0 }

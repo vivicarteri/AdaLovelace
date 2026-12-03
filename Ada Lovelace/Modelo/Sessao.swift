@@ -324,7 +324,11 @@ final class Sessao: ObservableObject {
         }
     }
 
+    #if os(macOS)
+    private var movimentoLigado: Bool { false }   // MAC: o Mac não tem sensor de movimento
+    #else
     private var movimentoLigado: Bool { Chaves.ligado(Chaves.movimento) }
+    #endif
     func atualizarSopro() {
         let habilitado = UserDefaults.standard.object(forKey: Chaves.apagarSoprando) as? Bool ?? true
         if cenaAtiva && estado == .acesa && habilitado && !foraDaCaixa {

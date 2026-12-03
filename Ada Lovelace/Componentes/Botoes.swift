@@ -24,6 +24,7 @@ struct BotaoRedondo: View {
                 .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
         }
         .buttonStyle(.plain)
+        .cursorDeClique()          // Mac: mãozinha e o botão cresce um pouco com o mouse em cima
         .accessibilityLabel(rotulo)
         .accessibilityHint(dica ?? "")
         .accessibilityInputLabels([rotulo] + comandosDeVoz)
@@ -80,6 +81,7 @@ struct BotaoDescartar: View {
         .scaleEffect(segurando && modoDerreter ? 0.92 : 1)
         .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
         .contentShape(Circle())
+        .cursorDeClique()          // Mac: mãozinha e o botão cresce um pouco com o mouse em cima
         // Vela acabada: um toque já basta (não tem mais nada a perder)
         .simultaneousGesture(TapGesture().onEnded {
             guard !modoDerreter else { return }

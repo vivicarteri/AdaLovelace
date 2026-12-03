@@ -149,11 +149,17 @@ struct PalcoView: View {
             .onChange(of: alturaDaChamaNaTela(g, caixa, geo), initial: true) { _, altura in
                 sessao.chamaMudouDeLugar(altura)
             }
+            #if os(macOS)
+            // Mac: o menu "Vela" e os atalhos de teclado (MenuDoMac.swift)
+            .focusedSceneValue(\.acoesDoMenu, acoesDoMenu(g))
+            #endif
         }
         // A caixa de fósforos fica lá embaixo, perto da borda: riscando o fósforo, o dedo
         // passava pela barrinha de baixo do iPhone e trocava de app sem querer.
         // Assim o primeiro deslize na borda de baixo fica com o app; para sair, desliza de novo.
+        #if os(iOS)
         .defersSystemGestures(on: .bottom)
+        #endif
         .onAppear {
             // Vela nova (ainda não acesa) ou que acabou: a cortina está fechada
             cortinaFechada = sessao.estado == .acabou || sessao.estado == .nova
@@ -346,6 +352,7 @@ struct PalcoView: View {
                     .contentShape(Circle())
                     .position(x: g.centroX + centroChama.x, y: topoCera + centroChama.y)
                     .onTapGesture { apagarTocandoNaChama() }
+                    .cursorDeClique(destaque: false)   // Mac: mãozinha em cima da chama
                     .accessibilityHidden(true)   // a ação fica na própria vela, para o VoiceOver
             }
 
@@ -482,6 +489,26 @@ struct PalcoView: View {
         trocarComCortina { personalizando = true }
     }
 
+    #if os(macOS)
+    // Mac: o que o menu "Vela" pode fazer agora. nil = o item fica cinza.
+    // Faz o mesmo que os botões da tela (e que as ações do VoiceOver na vela).
+    private func acoesDoMenu(_ g: LayoutPalco) -> AcoesDoMenu {
+        let livre = !trocando && !trocandoCena && !personalizando && !acendendoSozinho
+        let naVela = livre && !sessao.foraDaCaixa
+        var acoes = AcoesDoMenu(velaAcesa: sessao.estado == .acesa, foraDaCaixa: sessao.foraDaCaixa)
+        if naVela && sessao.estado != .acabou {
+            acoes.acenderOuApagar = { acaoPrincipalDaVela(g) }
+        }
+        if livre && (sessao.foraDaCaixa || podeSairDaCaixa) {
+            acoes.teatro = { sessao.foraDaCaixa ? entrarNaCaixa() : sairDaCaixa() }
+        }
+        if naVela && sessao.estado == .nova {
+            acoes.personalizar = { abrirPersonalizacao() }
+        }
+        return acoes
+    }
+    #endif
+
     // MARK: Botões
 
     private var barraSuperior: some View {
@@ -561,6 +588,7 @@ struct PalcoView: View {
                 CaixaFosforoView(largura: g.larguraCaixa, aberta: caixaAberta)
                     .contentShape(Rectangle())
                     .onTapGesture { tocarNaCaixa(g) }
+                    .cursorDeClique(destaque: false)   // Mac: mãozinha em cima da caixa de fósforos
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Acender vela")
                     .accessibilityHint("Abre a caixa de fósforos, risca um fósforo e acende o pavio")
@@ -618,6 +646,7 @@ struct PalcoView: View {
             .rotationEffect(FosforoView.inclinacao, anchor: pivo)
             .contentShape(Rectangle().inset(by: -16))   // um pouco mais fácil de pegar
             .allowsHitTesting(!acendendoSozinho)
+            .cursorDeArraste()   // Mac: mãozinha de pegar em cima do fósforo
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named("palco"))
                     .onChanged { valor in arrastarFosforo(valor, g) }

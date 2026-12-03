@@ -20,9 +20,8 @@ struct CortinaLateralView: View {
 
     // Largura ÷ altura do pano (lido da arte; se a imagem mudar, acompanha)
     static let proporcao: CGFloat = {
-        #if canImport(UIKit)
+        // (No Mac, UIImage é o NSImage: veja Plataforma.swift)
         if let t = UIImage(named: nome)?.size, t.height > 0 { return t.width / t.height }
-        #endif
         return 0.7
     }()
 
