@@ -253,6 +253,7 @@ struct PersonalizacaoView: View {
                     .frame(width: 44, height: max(36, acima + abaixo))
                     .contentShape(Rectangle())
                     .gesture(arrasto(tipo: enfeite.tipo, tiradoDe: enfeite, g))
+                    .cursorDeArraste()   // Mac: mãozinha de pegar
                     // VoiceOver: cada enfeite é um item, com a ação de remover
                     .accessibilityElement()
                     .accessibilityLabel(rotulo(enfeite))
@@ -320,6 +321,7 @@ struct PersonalizacaoView: View {
             }
             .frame(width: 60, height: altura + folga * 2, alignment: .top)
             .contentShape(Rectangle())
+            .cursorDeArraste()   // Mac: mãozinha de pegar na bolinha do tamanho
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named("atelie"))
                     .onChanged { valor in
@@ -383,6 +385,7 @@ struct PersonalizacaoView: View {
                             // não parar); quando ela é espetada na vela, as outras andam para fechar o buraco
                             .opacity(arrastandoDaCaixinha && arrastando?.daCaixinha == peca ? 0 : 1)
                             .gesture(arrasto(tipo: tipo, tiradoDe: nil, daCaixinha: peca, g))
+                            .cursorDeArraste()
                             .transition(.opacity)
                     }
                 }
@@ -526,6 +529,7 @@ struct PersonalizacaoView: View {
                         .frame(width: 40, height: 40)
                         .contentShape(Circle())
                         .gesture(arrasto(tipo: .alfinete, tiradoDe: nil, daCaixinha: i, g))
+                        .cursorDeArraste()
                         // Um toque (sem arrastar): o pulinho, para mostrar que dá para pegar
                         .simultaneousGesture(TapGesture().onEnded { pularAlfinete(i) })
                         .offset(x: cabeca.x - 20, y: cabeca.y - 20)
@@ -596,6 +600,7 @@ struct PersonalizacaoView: View {
                         .contentShape(Rectangle())
                         .opacity(naMao == peca ? 0 : 1)
                         .gesture(arrasto(tipo: .penduricalho, tiradoDe: nil, daCaixinha: peca, g))
+                        .cursorDeArraste()
                         .transition(.opacity)
                 }
             }

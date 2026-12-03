@@ -22,7 +22,33 @@ struct ConfiguracoesView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        #if os(macOS)
+        // MAC: abre pelo menu Candle Tales → Ajustes… (⌘,), numa janela própria do Mac.
+        // Não precisa do botão OK: a janela fecha como qualquer janela do Mac.
+        formulario
+            .formStyle(.grouped)
+            .frame(width: 480)
+            .fixedSize(horizontal: false, vertical: true)
+            .tint(Cores.cortina)
+        #else
         NavigationStack {
+            formulario
+            .navigationTitle("Configurações")
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Configurações").adaFont(.sectionTitle)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("OK") { dismiss() }
+                }
+            }
+        }
+        .tint(Cores.cortina)
+        #endif
+    }
+
+    private var formulario: some View {
             Form {
                 Section {
                     // Os nomes dizem exatamente o que muda na experiência
@@ -34,20 +60,30 @@ struct ConfiguracoesView: View {
                 } header: {
                     Text("Som")
                 } footer: {
+                    #if os(iOS)
                     Text("Desligar os sons não desliga as vibrações.")
                         .adaFont(.footnote)
+                    #endif
                 }
 
                 Section {
                     Toggle("Apagar a vela com um sopro (usa o microfone)", isOn: $apagarSoprando)
                         .accessibilityInputLabels(["Apagar soprando", "Sopro", "Microfone"])
+                    #if os(iOS)
+                    // O Mac não tem sensor de movimento
                     Toggle("Inclinar e virar o aparelho mexem na vela (sensores de movimento)", isOn: $movimento)
                         .accessibilityInputLabels(["Usar o movimento do aparelho", "Movimento", "Sensores"])
+                    #endif
                 } header: {
                     Text("Jeitos de apagar")
                 } footer: {
+                    #if os(macOS)
+                    Text("Sopre na direção do microfone do Mac com a vela acesa (se precisar, permita o microfone em Ajustes do Sistema › Privacidade e Segurança › Microfone). Clicar na chama sempre apaga. Com o VoiceOver, as ações da vela também apagam a chama e aceleram o derretimento.")
+                        .adaFont(.footnote)
+                    #else
                     Text("Sopre na direção da chama com a vela acesa (se precisar, permita o microfone nos Ajustes do aparelho). Com o movimento ligado, inclinar faz a vela derreter mais rápido e virar de cabeça para baixo apaga. Tocar na chama sempre apaga. Com o VoiceOver, as ações da vela também apagam a chama e aceleram o derretimento.")
                         .adaFont(.footnote)
+                    #endif
                 }
 
                 Section {
@@ -76,18 +112,6 @@ struct ConfiguracoesView: View {
             .onChange(of: acelerarCenario) { RelogioDaHistoria.atualizarVelocidadeDeTeste() }
             .onChange(of: velocidadeDoCenario) { RelogioDaHistoria.atualizarVelocidadeDeTeste() }
             #endif
-            .navigationTitle("Configurações")
-            .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Configurações").adaFont(.sectionTitle)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("OK") { dismiss() }
-                }
-            }
-        }
-        .tint(Cores.cortina)
     }
 
     #if DEBUG
