@@ -34,7 +34,8 @@ struct TeatroSombrasView: View {
                         .resizable()
                         .scaledToFill()
                         .frame(width: geo.size.width,
-                               height: MedidasBambinela.altura(largura: geo.size.width, altura: geo.size.height))
+                               height: MedidasBambinela.altura(largura: geo.size.width, altura: geo.size.height),
+                               alignment: .bottom)
                         .clipped()
                     Spacer()
                 }

@@ -98,6 +98,7 @@ struct AlmofadasDeAlfinetesView: View {
                     Color.black.opacity(0.001)
                         .frame(width: 40, height: 40)
                         .contentShape(Circle())
+                        .cursorDeArraste()
                         .gesture(GestoDoAtelie(modelo: modelo, layout: g).arrasto(tipo: .alfinete, tiradoDe: nil, daCaixinha: i))
                         .simultaneousGesture(TapGesture().onEnded { modelo.pularAlfinete(i) })
                         .offset(x: cabeca.x - 20, y: cabeca.y - 20)

@@ -54,6 +54,7 @@ struct VelaEmEdicaoView: View {
                 Color.black.opacity(0.001)
                     .frame(width: 44, height: max(36, acima + abaixo))
                     .contentShape(Rectangle())
+                    .cursorDeArraste()
                     .gesture(GestoDoAtelie(modelo: modelo, layout: g).arrasto(tipo: enfeite.tipo, tiradoDe: enfeite))
                     .accessibilityElement()
                     .accessibilityLabel(modelo.rotulo(enfeite))

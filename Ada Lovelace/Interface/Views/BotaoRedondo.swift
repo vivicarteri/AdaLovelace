@@ -19,6 +19,7 @@ struct BotaoRedondo: View {
                 .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
         }
         .buttonStyle(.plain)
+        .cursorDeClique()
         .accessibilityLabel(rotulo)
         .accessibilityHint(dica ?? "")
         .accessibilityInputLabels([rotulo] + comandosDeVoz)

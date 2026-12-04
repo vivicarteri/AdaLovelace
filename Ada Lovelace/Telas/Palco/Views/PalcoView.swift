@@ -36,8 +36,13 @@ struct PalcoView: View {
                                                 posicao: sessao.config.posicaoSlider,
                                                 progresso: sessao.progresso),
                       initial: true) { _, altura in sessao.chamaMudouDeLugar(altura) }
+            #if os(macOS)
+            .focusedSceneValue(\.acoesDoMenu, modelo.acoesDoMenu(g))
+            #endif
         }
+        #if os(iOS)
         .defersSystemGestures(on: .bottom)
+        #endif
         .onAppear(perform: modelo.prepararPalco)
         .onChange(of: reduzirMovimento, initial: true) { _, valor in modelo.reduzirMovimento = valor }
         .onChange(of: voiceOverLigado, initial: true) { _, valor in modelo.definirVoiceOver(valor) }

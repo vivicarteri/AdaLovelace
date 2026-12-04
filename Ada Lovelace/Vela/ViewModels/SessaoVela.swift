@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 
 final class SessaoVela: ObservableObject {
+    static let doApp = SessaoVela()
 
     static var velocidadeDeTeste: Double {
         #if DEBUG
@@ -208,7 +209,13 @@ final class SessaoVela: ObservableObject {
         }
     }
 
-    private var movimentoLigado: Bool { Chaves.ligado(Chaves.movimento) }
+    private var movimentoLigado: Bool {
+        #if os(macOS)
+        false
+        #else
+        Chaves.ligado(Chaves.movimento)
+        #endif
+    }
     func atualizarSopro() {
         let habilitado = UserDefaults.standard.object(forKey: Chaves.apagarSoprando) as? Bool ?? true
         if cenaAtiva && estado == .acesa && habilitado && !foraDaCaixa {

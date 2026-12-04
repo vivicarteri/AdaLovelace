@@ -10,7 +10,6 @@ enum PerfilDaVela {
     static let corpo = ler("velaCorpo")
 
     private static func ler(_ nome: String) -> Linhas? {
-        #if canImport(UIKit)
         guard let imagem = UIImage(named: nome)?.cgImage else { return nil }
         let w = imagem.width, h = imagem.height
         guard w > 0, h > 0 else { return nil }
@@ -40,9 +39,6 @@ enum PerfilDaVela {
             bordas.append((CGFloat(esquerda), CGFloat(direita + 1)))
         }
         return Linhas(largura: CGFloat(w), bordas: bordas)
-        #else
-        return nil
-        #endif
     }
 
     static func borda(_ linhas: Linhas, fracao: CGFloat, lado: Double) -> CGFloat? {

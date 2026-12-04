@@ -42,6 +42,7 @@ struct BotaoDescartar: View {
         .scaleEffect(segurando && modoDerreter ? 0.92 : 1)
         .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
         .contentShape(Circle())
+        .cursorDeClique()
         .simultaneousGesture(TapGesture().onEnded(pressao.tocar))
         .onLongPressGesture(minimumDuration: modoDerreter ? 3600 : duracao, maximumDistance: 30,
                             perform: pressao.concluir, onPressingChanged: pressao.pressionar)

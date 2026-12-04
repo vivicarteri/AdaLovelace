@@ -12,6 +12,7 @@ struct FosforoNoPalcoView: View {
         FosforoView(aceso: aceso)
             .rotationEffect(MedidasDoFosforo.inclinacao, anchor: MedidasDoFosforo.pivo)
             .contentShape(Rectangle().inset(by: -16))
+            .cursorDeArraste()
             .allowsHitTesting(aceitaArraste)
             .gesture(GestoDoFosforo(aoArrastar: aoArrastar, aoSoltar: aoSoltar).gesto)
             .modifier(PosicaoAnimadaDoFosforo(cabeca: cabeca, fonteDaFumaca: fonteDaFumaca))

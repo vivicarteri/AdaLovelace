@@ -12,6 +12,11 @@ struct OpcoesDeSomView: View {
                 .accessibilityInputLabels(["Sons do fósforo e da vela", "Sons do fósforo", "Sons da vela", "Sons da chama"])
         } header: {
             Text("Som")
+        } footer: {
+            #if os(iOS)
+            Text("Desligar os sons não desliga as vibrações.")
+                .adaFont(.footnote)
+            #endif
         }
     }
 }

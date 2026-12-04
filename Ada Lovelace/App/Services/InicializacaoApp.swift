@@ -10,6 +10,12 @@ enum InicializacaoApp {
             }
         }
 
+        #if os(macOS)
+        if let url = Bundle.main.url(forResource: "IMFellEnglish-Regular", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        #endif
+
         if UserDefaults.standard.bool(forKey: Chaves.resetarDicas) {
             try? Tips.resetDatastore()
             UserDefaults.standard.set(false, forKey: Chaves.resetarDicas)

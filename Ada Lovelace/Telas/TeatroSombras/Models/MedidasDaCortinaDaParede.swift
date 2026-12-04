@@ -10,9 +10,7 @@ enum MedidasBambinela {
     static let fimDasFranjas: CGFloat = 437.0 / 476.0
 
     static let proporcao: CGFloat? = {
-        #if canImport(UIKit)
         if let tamanho = UIImage(named: nome)?.size, tamanho.height > 0 { return tamanho.width / tamanho.height }
-        #endif
         return nil
     }()
 
@@ -25,7 +23,7 @@ enum MedidasBambinela {
         let faixa = altura(largura: w, altura: h)
         guard let proporcao else { return 0 }
         let alturaDaArte = max(faixa, w / proporcao)
-        let cortada = (alturaDaArte - faixa) / 2
+        let cortada = alturaDaArte - faixa
         return min(faixa, alturaDaArte * fimDasFranjas - cortada)
     }
 }

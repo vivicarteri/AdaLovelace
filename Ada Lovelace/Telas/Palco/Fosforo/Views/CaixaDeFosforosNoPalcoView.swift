@@ -22,6 +22,7 @@ struct CaixaDeFosforosNoPalcoView: View {
         .frame(width: largura, height: altura, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: aoTocar)
+        .cursorDeClique(destaque: false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Acender vela")
         .accessibilityHint("Abre a caixa de fósforos, risca um fósforo e acende o pavio")

@@ -43,6 +43,7 @@ struct ControleDoTamanhoView: View {
             }
             .frame(width: 60, height: altura + folga * 2, alignment: .top)
             .contentShape(Rectangle())
+            .cursorDeArraste()
             .gesture(GestoDoAtelie(modelo: modelo, layout: g).ajusteDeTamanho)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Duração da vela")

@@ -4,12 +4,15 @@ struct ConfiguracoesView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        #if os(macOS)
+        formulario
+            .formStyle(.grouped)
+            .frame(width: 480)
+            .fixedSize(horizontal: false, vertical: true)
+            .tint(Color("cortina"))
+        #else
         NavigationStack {
-            Form {
-                OpcoesDeSomView()
-                OpcoesParaApagarView()
-                OpcoesDeTesteView()
-            }
+            formulario
             .navigationTitle("Configurações")
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -22,8 +25,16 @@ struct ConfiguracoesView: View {
             }
         }
         .tint(Color("cortina"))
+        #endif
     }
 
+    private var formulario: some View {
+        Form {
+            OpcoesDeSomView()
+            OpcoesParaApagarView()
+            OpcoesDeTesteView()
+        }
+    }
 }
 
 #Preview {

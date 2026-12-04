@@ -37,6 +37,7 @@ struct InteriorDaCaixaView: View {
                     .contentShape(Circle())
                     .position(x: g.centroX + centroChama.x, y: topoCera + centroChama.y)
                     .onTapGesture { modelo.apagarTocandoNaChama() }
+                    .cursorDeClique(destaque: false)
                     .accessibilityHidden(true)
             }
 
